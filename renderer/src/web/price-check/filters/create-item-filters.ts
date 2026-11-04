@@ -1,4 +1,5 @@
 import type { ItemFilters } from "./interfaces";
+import { LIQUID_CURRENCY } from "../trade/liquidCurrency";
 import { ParsedItem, ItemCategory, ItemRarity } from "@/parser";
 import { tradeTag } from "../trade/common";
 import { ModifierType } from "@/parser/modifiers";
@@ -50,7 +51,9 @@ export function createFilters(
       onlineInLeague: false,
       listingType: opts.listingType ?? "securable",
       listed: null,
-      currency: opts.currency,
+      // Exalted or Divine, then Chaos: never Vaal Orbs and other illiquid ones.
+      // A null default currency (never set in settings) means this.
+      currency: opts.currency ?? LIQUID_CURRENCY,
       league: opts.league,
       collapseListings: opts.collapseListings,
     },

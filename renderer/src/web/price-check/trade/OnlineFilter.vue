@@ -43,6 +43,7 @@ import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 import OnlineFilterCore from "./OnlineFilterCore.vue";
+import { LIQUID_CURRENCY } from "./liquidCurrency";
 
 export default defineComponent({
   components: { UiRadio, UiToggle, UiPopover, OnlineFilterCore },
@@ -70,6 +71,7 @@ export default defineComponent({
           (props.filters.trade.listed &&
             ["1day", "3days", "1week"].includes(props.filters.trade.listed)) ||
           (props.filters.trade.currency &&
+            props.filters.trade.currency !== LIQUID_CURRENCY &&
             props.filters.trade.currency !== "chaos_divine"),
         ),
     };

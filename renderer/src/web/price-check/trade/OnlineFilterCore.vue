@@ -82,7 +82,14 @@
         >{{ league.id }}</ui-radio
       >
       <template v-if="api === 'trade'">
-        <ui-radio class="mt-3" v-model="filters.currency" :value="null">{{
+        <!-- A null default (settings) means liquid: see create-item-filters. -->
+        <ui-radio
+          class="mt-3"
+          v-model="filters.currency"
+          :value="context === 'settings' ? null : LIQUID_CURRENCY"
+          >{{ t(":currency_liquid") }}</ui-radio
+        >
+        <ui-radio v-model="filters.currency" :value="ANY_CURRENCY">{{
           t(":currency_any")
         }}</ui-radio>
         <ui-radio v-model="filters.currency" value="exalted">{{
@@ -109,6 +116,7 @@ import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
+import { ANY_CURRENCY, LIQUID_CURRENCY } from "./liquidCurrency";
 
 export default defineComponent({
   components: {
@@ -135,6 +143,8 @@ export default defineComponent({
     return {
       tradeLeagues,
       t,
+      LIQUID_CURRENCY,
+      ANY_CURRENCY,
     };
   },
 });
