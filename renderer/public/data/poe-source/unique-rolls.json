@@ -3230,7 +3230,7 @@
       "summary": "Rolls 3 of 10 per-socket mods; Spirit and Life copies sell best, then resistances and global defences, and a corrupted 5-socket copy multiplies every per-socket line.",
       "rolls": [
         {
-          "statRef": "+# to Spirit per Socket filled",
+          "statRef": "# to Spirit per Socket filled",
           "importance": "key",
           "thresholds": {
             "good": 13,
@@ -4349,13 +4349,13 @@
           ]
         },
         {
-          "statRef": "#% chance to cause Bleeding on Hit",
+          "statRef": "#% chance to inflict Bleeding on Hit",
           "importance": "filler",
           "why": "Guides list it but do not ask for a high roll; builds usually apply Bleed from other sources.",
           "evidence": []
         },
         {
-          "statRef": "Bleeding you inflict deals Damage #% faster",
+          "statRef": "Bleeding you inflict deals damage #% faster",
           "importance": "filler",
           "why": "An implicit; no guide read singles it out.",
           "evidence": []

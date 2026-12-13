@@ -32,7 +32,7 @@ const REWARDS = "Abyss Pits in Map are twice as likely to have Rewards"; // good
 const DESECRATED =
   "#% increased chance for Desecrated Currency from Abysses in Map"; // good
 const RARES = "Map has #% increased number of Rare Monsters"; // good on Abyss
-const RARITY = "#% increased Rarity of Items found"; // multiplier
+const RARITY = "#% increased Rarity of Items found in Map"; // multiplier
 const EXILE = "Map is inhabited by # additional Rogue Exile"; // multiplier
 const GOLD = "#% increased Gold found in Map"; // unrated
 
@@ -101,7 +101,7 @@ describe("probeTrade", () => {
       offline: true,
       onlineInLeague: false,
       listingType: "any",
-      listed: undefined,
+      listed: null,
       currency: "divine",
       league: "Forbidden Rites",
       collapseListings: "app",
@@ -111,7 +111,7 @@ describe("probeTrade", () => {
     expect(fresh.offline).toBe(false);
     expect(fresh.listingType).toBe("online");
     expect(fresh.league).toBe("Forbidden Rites");
-    expect(fresh.currency).toBeUndefined();
+    expect(fresh.currency).toBeNull();
     expect(trade.offline).toBe(true);
   });
 });

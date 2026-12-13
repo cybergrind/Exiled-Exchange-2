@@ -39,11 +39,12 @@ describe("variant note from clipboard text", () => {
 
   it("names Mageblood's Legacies", () => {
     const result = note(
+      // Advanced copy names the range; the index keys these by it.
       unique("Belts", "Mageblood", "Utility Belt", [
-        "Legacy of Quicksilver",
-        "Legacy of Ruby",
-        "Legacy of Gold",
-        "Legacy of Bismuth",
+        "Legacy of Quicksilver(Amethyst-Topaz) — Unscalable Value",
+        "Legacy of Ruby(Amethyst-Topaz) — Unscalable Value",
+        "Legacy of Gold(Amethyst-Topaz) — Unscalable Value",
+        "Legacy of Bismuth(Amethyst-Topaz) — Unscalable Value",
         "All Mage's Legacies have 33(25-35)% increased effect per duplicate Mage's Legacy you have",
       ]),
     )!;

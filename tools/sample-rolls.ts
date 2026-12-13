@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import {
   findAccountLikeFields,
   findWhisperText,
+  statsFromNdjson,
 } from "../renderer/src/web/background/market/rollProfileSchema.ts";
 
 export const USER_AGENT = "Exiled-Exchange-2 (roll sampler)";
@@ -178,19 +179,17 @@ export function statIndexFromNdjson(text: string): StatIndex {
   const byId = new Map<string, StatInfo>();
   const dupIds = new Set<string>();
   const byText = new Map<string, StatInfo>();
-  for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
-    const s = JSON.parse(line) as {
-      ref: string;
-      id?: string;
-      better?: number;
-      matchers?: Array<{ string: string; negate?: boolean }>;
-      trade?: {
-        ids?: Record<string, string[]>;
-        inverted?: boolean;
-        option?: boolean;
-      };
+  for (const s of statsFromNdjson<{
+    ref: string;
+    id?: string;
+    better?: number;
+    matchers?: Array<{ string: string; negate?: boolean }>;
+    trade?: {
+      ids?: Record<string, string[]> | null;
+      inverted?: boolean;
+      option?: boolean;
     };
+  }>(text)) {
     const info: StatInfo = {
       ref: s.ref,
       better: s.better ?? 0,
@@ -198,6 +197,15 @@ export function statIndexFromNdjson(text: string): StatIndex {
       inverted: Boolean(s.trade?.inverted),
       option: Boolean(s.trade?.option),
     };
+    // A grouped ref (match v2) repeats once per item type, such as local
+    // and global "#% increased Armour": search its explicit ids together,
+    // as the merged line did before.
+    const seen = byRef.get(s.ref);
+    if (seen) {
+      for (const id of info.explicitIds)
+        if (!seen.explicitIds.includes(id)) seen.explicitIds.push(id);
+      continue;
+    }
     byRef.set(s.ref, info);
     if (s.id) {
       if (byId.has(s.id)) dupIds.add(s.id);
@@ -668,7 +676,7 @@ export async function runSampler(
     }
   };
 
-  const headers = { "User-Agent": USER_AGENT, Accept: "application/json" };
+  const headers = { "User-Agent": USER_AGENT, "Accept": "application/json" };
   let sampled = 0;
   for (const unit of opts.units) {
     if (done.has(unit.key)) continue;
@@ -846,8 +854,7 @@ async function main(argv: string[]): Promise<number> {
   }
 
   const raw = JSON.parse(fs.readFileSync(args.lines, "utf8")) as
-    | { lines?: NinjaLine[] }
-    | NinjaLine[];
+    { lines?: NinjaLine[] } | NinjaLine[];
   const lines = Array.isArray(raw) ? raw : (raw.lines ?? []);
   const stats = statIndexFromNdjson(fs.readFileSync(STATS_FILE, "utf8"));
   const items = args.uniques.length ? args.uniques : PILOT;

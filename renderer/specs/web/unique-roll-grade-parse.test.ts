@@ -22,7 +22,7 @@ function badges(text: string) {
   // The price check's default preset for a unique (pseudo, initUiModFilters).
   const { presets, active } = createPresets(item, {
     league: "Forbidden Rites",
-    currency: undefined,
+    currency: null,
     listingType: "available",
     collapseListings: "api",
     activateStockFilter: false,

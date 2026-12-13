@@ -434,15 +434,31 @@ export function validateRollProfile(
   return errors;
 }
 
+/**
+ * Every stat of a stats.ndjson text. A line is one stat, or a group of stats
+ * that share matcher text (`{"resolve": …, "stats": [...]}`, match v2).
+ */
+export function statsFromNdjson<T = Record<string, unknown>>(
+  text: string,
+): T[] {
+  const out: T[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    const entry = JSON.parse(line) as { stats?: T[] };
+    if (Array.isArray(entry.stats)) out.push(...entry.stats);
+    else out.push(entry as T);
+  }
+  return out;
+}
+
 /** ref -> StatBetter lookup from the text of a stats.ndjson file. */
 export function statLookupFromNdjson(
   text: string,
 ): (ref: string) => number | undefined {
   const better = new Map<string, number>();
-  for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
-    const stat = JSON.parse(line) as { ref?: string; better?: number };
-    if (typeof stat.ref === "string") better.set(stat.ref, stat.better ?? 0);
+  for (const stat of statsFromNdjson<{ ref?: string; better?: number }>(text)) {
+    if (typeof stat.ref === "string" && !better.has(stat.ref))
+      better.set(stat.ref, stat.better ?? 0);
   }
   return (ref) => better.get(ref);
 }
@@ -450,12 +466,10 @@ export function statLookupFromNdjson(
 /** Refs with a negated matcher ("reduced", "fewer") in a stats.ndjson text. */
 export function negatableRefsFromNdjson(text: string): Set<string> {
   const refs = new Set<string>();
-  for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
-    const stat = JSON.parse(line) as {
-      ref?: string;
-      matchers?: Array<{ negate?: boolean }>;
-    };
+  for (const stat of statsFromNdjson<{
+    ref?: string;
+    matchers?: Array<{ negate?: boolean }>;
+  }>(text)) {
     if (typeof stat.ref === "string" && stat.matchers?.some((m) => m.negate))
       refs.add(stat.ref);
   }

@@ -4,6 +4,7 @@ import path from "path";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
+import { statsFromNdjson } from "@/web/background/market/rollProfileSchema";
 
 const DATA = path.resolve(__dirname, "../../public/data");
 const LANGS = fs
@@ -14,14 +15,11 @@ describe("stat matchers", () => {
   // Clipboard lines never start with a space, so a matcher with one after
   // its line break never matches (Redemption's Explosive Rhythm did not).
   it.each(LANGS)("%s: no space after a line break", (lang) => {
-    const bad = fs
-      .readFileSync(path.join(DATA, lang, "stats.ndjson"), "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => JSON.parse(line))
-      .filter((stat) =>
-        stat.matchers.some((m: { string: string }) => m.string.includes("\n ")),
-      )
+    const bad = statsFromNdjson<{
+      ref: string;
+      matchers: { string: string }[];
+    }>(fs.readFileSync(path.join(DATA, lang, "stats.ndjson"), "utf8"))
+      .filter((stat) => stat.matchers.some((m) => m.string.includes("\n ")))
       .map((stat) => stat.ref);
     expect(bad).toEqual([]);
   });

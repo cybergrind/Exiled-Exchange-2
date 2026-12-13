@@ -17,8 +17,8 @@ function filter(statRef: string, tag = FilterTag.Explicit): StatFilter {
 
 const USES = "# uses remaining";
 const OMENS = "Ritual Favours in Map have #% increased chance to be Omens";
-const RARITY = "#% increased Rarity of Items found";
-const EXPERIENCE = "#% increased Experience gain";
+const RARITY = "#% increased Rarity of Items found in Map";
+const EXPERIENCE = "#% increased Experience gain in Map";
 const UNIQUE_RARE_MOD = "Unique Monsters have # additional Rare Modifier";
 const GOLD = "#% increased Gold found in Map";
 

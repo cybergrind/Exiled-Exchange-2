@@ -54,7 +54,7 @@ const MULTIPLIERS: Ratings = {
     "Monster rarity",
     [15, 20],
   ),
-  "#% increased Rarity of Items found": rate(
+  "#% increased Rarity of Items found in Map": rate(
     "multiplier",
     "Item rarity",
     [8, 12],
@@ -66,7 +66,7 @@ const MULTIPLIERS: Ratings = {
   ),
 };
 const NICHE: Ratings = {
-  "#% increased Experience gain": rate("niche", "Experience", [12, 18]),
+  "#% increased Experience gain in Map": rate("niche", "Experience", [12, 18]),
   "Map contains an additional Shrine": rate("niche", "Shrine"),
 };
 const UNIVERSAL: Ratings = { ...MULTIPLIERS, ...NICHE, ...RANDOM_MODS };
@@ -734,12 +734,7 @@ export interface RatedTabletMod extends TabletModRating {
 }
 
 export type TabletVerdictLevel =
-  | "money"
-  | "combo"
-  | "good"
-  | "multiplier"
-  | "niche"
-  | "none";
+  "money" | "combo" | "good" | "multiplier" | "niche" | "none";
 
 export interface TabletVerdict {
   level: TabletVerdictLevel;

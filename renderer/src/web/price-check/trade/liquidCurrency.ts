@@ -14,7 +14,7 @@ export const CHAOS_FILL_BELOW = 20;
 
 /** The trade API's `trade_filters.filters.price.option` for a filter value. */
 export function tradePriceOption(
-  currency: string | undefined,
+  currency: string | null | undefined,
 ): string | undefined {
   if (currency === LIQUID_CURRENCY) return "exalted_divine";
   if (currency === ANY_CURRENCY || !currency) return undefined;
@@ -22,7 +22,7 @@ export function tradePriceOption(
 }
 
 export function needsChaosSearch(
-  currency: string | undefined,
+  currency: string | null | undefined,
   exaltedDivineTotal: number,
 ): boolean {
   return currency === LIQUID_CURRENCY && exaltedDivineTotal < CHAOS_FILL_BELOW;

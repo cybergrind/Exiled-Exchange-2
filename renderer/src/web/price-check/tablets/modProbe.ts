@@ -68,7 +68,7 @@ export function probeTrade(trade: ItemFilters["trade"]): ItemFilters["trade"] {
     offline: false,
     listingType: "online",
     listed: PROBE_LISTED,
-    currency: undefined,
+    currency: null,
   };
 }
 

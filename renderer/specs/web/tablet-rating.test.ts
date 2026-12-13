@@ -7,6 +7,7 @@ import {
 } from "@/web/price-check/tablets/tabletRating.ts";
 import type { TabletModInput } from "@/web/price-check/tablets/tabletRating.ts";
 import fs from "fs";
+import { statsFromNdjson } from "@/web/background/market/rollProfileSchema";
 import path from "path";
 
 // Highlighting for tablet mods (research/tablets/values.md): each base's
@@ -20,8 +21,8 @@ const mod = (statRef: string, value?: number): TabletModInput => ({
 const OMENS = "Ritual Favours in Map have #% increased chance to be Omens";
 const REROLLS =
   "Ritual Altars in Map allow rerolling Favours an additional time";
-const RARITY = "#% increased Rarity of Items found";
-const EXPERIENCE = "#% increased Experience gain";
+const RARITY = "#% increased Rarity of Items found in Map";
+const EXPERIENCE = "#% increased Experience gain in Map";
 const UNIQUE_RARE_MOD = "Unique Monsters have # additional Rare Modifier";
 
 describe("tabletModRating", () => {
@@ -55,14 +56,12 @@ describe("tabletModRating", () => {
 
   it("names only stat refs that exist in the stat data", () => {
     const refs = new Set(
-      fs
-        .readFileSync(
+      statsFromNdjson<{ ref: string }>(
+        fs.readFileSync(
           path.resolve(__dirname, "../../public/data/en/stats.ndjson"),
           "utf8",
-        )
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => (JSON.parse(line) as { ref: string }).ref),
+        ),
+      ).map((stat) => stat.ref),
     );
     const missing = Object.values(TABLET_RATINGS)
       .flatMap((base) => Object.keys(base))
@@ -251,14 +250,12 @@ describe("measured tablet combinations", () => {
 
   it("names only stat refs that exist in the stat data, with a source", () => {
     const refs = new Set(
-      fs
-        .readFileSync(
+      statsFromNdjson<{ ref: string }>(
+        fs.readFileSync(
           path.resolve(__dirname, "../../public/data/en/stats.ndjson"),
           "utf8",
-        )
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => (JSON.parse(line) as { ref: string }).ref),
+        ),
+      ).map((stat) => stat.ref),
     );
     const combos = Object.values(TABLET_COMBOS).flat();
     expect(combos.length).toBeGreaterThan(0);
