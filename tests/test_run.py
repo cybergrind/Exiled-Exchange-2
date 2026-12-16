@@ -168,3 +168,20 @@ def test_check_tools_compares_major_and_minor(node, version, ok):
         else:
             with pytest.raises(SystemExit, match=r'node 22\.18\+ is required'):
                 run.check_tools()
+
+
+def test_full_build_runs_only_npm_scripts_that_exist(monkeypatch):
+    # 2026-12-14: upstream removed `make-index-files`, and ./run kept calling
+    # it. A build skipped as fresh hid it, so check every forced build step.
+    import json
+
+    calls = []
+    monkeypatch.setattr(run, 'sh', lambda command, cwd: calls.append((command, cwd)))
+    monkeypatch.setattr(run.shutil, 'rmtree', lambda *a, **k: None)
+    monkeypatch.setattr(run.shutil, 'copytree', lambda *a, **k: None)
+    run.build(True)
+    npm_runs = [(command[2], cwd) for command, cwd in calls if command[:2] == ['npm', 'run']]
+    assert npm_runs, 'a forced build runs npm scripts'
+    for script, cwd in npm_runs:
+        scripts = json.loads((Path(cwd) / 'package.json').read_text())['scripts']
+        assert script in scripts, f'{cwd.name}: npm run {script} is not a script'

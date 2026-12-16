@@ -253,7 +253,12 @@ import PriceHistory from "./PriceHistory.vue";
 import { historySeries } from "./historySeries";
 import { useMarketHistory } from "@/web/background/marketHistory";
 import { useUniqueLines } from "@/web/background/uniquesStore";
-import { confidenceNote, staleNote, withStale } from "./confidenceNote";
+import {
+  confidenceNote,
+  earlyLeagueNote,
+  staleNote,
+  withStale,
+} from "./confidenceNote";
 import type { ConfidenceNote } from "./confidenceNote";
 import { tabletSummary } from "./tabletNote";
 import type { TabletSummary } from "./tabletNote";
@@ -416,6 +421,14 @@ export default defineComponent({
       if (detailsId.ns === "UNIQUE" && detailsId.variant) {
         const line = uniqueLines.lineFor(detailsId.name, detailsId.variant);
         if (line) data.confidence = confidenceNote(line.listingCount);
+      }
+
+      // WP-78: a poe.ninja unique price in the first days of a league.
+      if (detailsId.ns === "UNIQUE" && headline.source !== "ggg") {
+        data.confidence = withStale(
+          data.confidence,
+          earlyLeagueNote(entry?.sparkline.data),
+        );
       }
 
       const unique = props.item.info.unique;

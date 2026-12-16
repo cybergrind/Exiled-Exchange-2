@@ -2,7 +2,10 @@
 // dimmed with its count, so a 1-listing line is not read as a real price.
 import { confidence } from "../../background/market/uniques.ts";
 import type { Confidence } from "../../background/market/uniques.ts";
-import { STALE_HOURS } from "../../background/market/constants.ts";
+import {
+  EARLY_LEAGUE_DAYS,
+  STALE_HOURS,
+} from "../../background/market/constants.ts";
 import { formatAgeMs } from "../../background/market/format.ts";
 
 export interface ConfidenceNote {
@@ -45,6 +48,24 @@ export function staleNote(
     level: "low",
     dim: true,
     text: `${SOURCE_TEXT[source]} from ${formatAgeMs(ageMs)}`,
+  };
+}
+
+/**
+ * WP-78: poe.ninja prices uniques from listings. In the first days of a league
+ * those are early asking prices, well above what sells, so the price is
+ * dimmed while the line's 7-day sparkline has fewer than EARLY_LEAGUE_DAYS
+ * points.
+ */
+export function earlyLeagueNote(
+  sparkline: readonly (number | null)[] | undefined,
+): ConfidenceNote | undefined {
+  const days = (sparkline ?? []).filter((x) => typeof x === "number").length;
+  if (days === 0 || days >= EARLY_LEAGUE_DAYS) return undefined;
+  return {
+    level: "low",
+    dim: true,
+    text: `${days} day${days === 1 ? "" : "s"} of poe.ninja data: early asking prices, sales can be far lower`,
   };
 }
 

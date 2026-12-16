@@ -207,7 +207,7 @@ def build(force: bool) -> None:
     renderer_sources = [RENDERER / 'src', RENDERER / 'public', RENDERER / 'index.html', IPC]
     rebuilt_renderer = force or stale(renderer_output, renderer_sources)
     if rebuilt_renderer:
-        sh(['npm', 'run', 'make-index-files'], RENDERER)
+        # vite builds the stats.ndjson indexes itself (vite-plugin-make-indexes).
         sh(['npm', 'run', 'build'], RENDERER)
 
     if force or stale(MAIN / 'dist/main.js', [MAIN / 'src', MAIN / 'build', IPC]):

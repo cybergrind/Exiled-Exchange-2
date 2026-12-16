@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   confidenceNote,
+  earlyLeagueNote,
   staleNote,
   withStale,
 } from "@/web/price-check/trends/confidenceNote.ts";
@@ -68,5 +69,41 @@ describe("staleNote", () => {
       confidenceNote(40),
     );
     expect(withStale(undefined, stale)).toEqual(stale);
+  });
+});
+
+// WP-78: in a new league poe.ninja's unique prices are early asking prices.
+// Radiant Grief (plain Lace Hood) on day 2 of Conquerors of Wraeclast showed
+// 0.069 div (about 8.6 ex, 4,793 listings) and sold for about 1 ex.
+describe("earlyLeagueNote", () => {
+  it("dims a price with under 3 days of poe.ninja data", () => {
+    expect(earlyLeagueNote([null, null, null, null, null, 0, 13.8])).toEqual({
+      level: "low",
+      dim: true,
+      text: "2 days of poe.ninja data: early asking prices, sales can be far lower",
+    });
+    expect(earlyLeagueNote([null, null, null, null, null, null, 0])?.text).toBe(
+      "1 day of poe.ninja data: early asking prices, sales can be far lower",
+    );
+  });
+
+  it("says nothing from day 3 on or without a sparkline", () => {
+    expect(earlyLeagueNote([null, null, null, null, 0, 5, 9])).toBeUndefined();
+    expect(earlyLeagueNote([0, 1, 2, 3, 4, 5, 6])).toBeUndefined();
+    expect(earlyLeagueNote([])).toBeUndefined();
+    expect(earlyLeagueNote(undefined)).toBeUndefined();
+  });
+
+  it("joins the listing count, dimming it", () => {
+    expect(
+      withStale(
+        confidenceNote(4793),
+        earlyLeagueNote([null, null, null, null, null, 0, 13.8]),
+      ),
+    ).toEqual({
+      level: "high",
+      dim: true,
+      text: "4,793 listings on poe.ninja; 2 days of poe.ninja data: early asking prices, sales can be far lower",
+    });
   });
 });

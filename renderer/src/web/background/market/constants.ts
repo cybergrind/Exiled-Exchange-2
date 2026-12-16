@@ -49,4 +49,11 @@ export const OVERRIDE_MIN_RATE = { exalted: 0, chaos: 1, divine: 0.1 } as const;
  */
 export const STALE_HOURS = 6;
 
+/**
+ * WP-78: a poe.ninja unique price with fewer days of data than this is an
+ * early-league asking price, shown dimmed. Judgment from one case (Radiant
+ * Grief, about 8.6 ex on poe.ninja on day 2, sold for about 1 ex).
+ */
+export const EARLY_LEAGUE_DAYS = 3;
+
 export const CX_FEED_URL = "web.poecdn.com/api/currency-exchange/poe2";
